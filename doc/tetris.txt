@@ -1,0 +1,425 @@
+*tetris.txt*	A Vim9script Tetris game plugin
+
+================================================================================
+CONTENTS                                                        *tetris-contents*
+
+    1. Introduction ..................... |tetris-intro|
+    2. Requirements ..................... |tetris-requirements|
+    3. Installation ..................... |tetris-installation|
+    4. Usage ............................ |tetris-usage|
+    5. Controls ......................... |tetris-controls|
+    6. Game Mechanics ................... |tetris-mechanics|
+    7. Features ......................... |tetris-features|
+    8. Scoring System ................... |tetris-scoring|
+    9. Configuration .................... |tetris-configuration|
+    10. Architecture .................... |tetris-architecture|
+    11. Development ..................... |tetris-development|
+
+================================================================================
+INTRODUCTION                                                       *tetris-intro*
+
+Tetris is a classic block-stacking puzzle game implemented as a Vim9script
+plugin. Drop falling tetrominoes (7-block pieces) onto a game board, complete
+rows to clear them and earn points, and survive for as long as possible.
+
+The game features:
+  • Full playable Tetris experience within Vim
+  • 7 tetromino pieces with rotation mechanics
+  • Scoring system with level progression
+  • Wall-kick rotation system for precision placement
+  • Smooth animation with 100ms game loop (10 FPS)
+  • Clean popup-based UI with Unicode borders
+
+================================================================================
+REQUIREMENTS                                                 *tetris-requirements*
+
+  • Vim 9.0 or later (compiled with Vim9script support)
+  • +popupwin feature enabled
+  • +timers feature enabled
+  • Terminal size at least 22x26 characters
+
+To check if your Vim has these features, run:
+  :version
+
+Look for "+popupwin" and "+timers" in the feature list.
+
+================================================================================
+INSTALLATION                                               *tetris-installation*
+
+1. Clone or download the plugin to your Vim plugins directory:
+
+    git clone https://github.com/yegappan/tetris.git $HOME/.vim/pack/downloads/opt/tetris
+    vim -u NONE -c "helptags $HOME/.vim/pack/downloads/opt/tetris/doc" -c q
+
+2.  After installing the plugin using the above steps, add the following line
+    to your $HOME/.vimrc file:
+      packadd tetris
+
+================================================================================
+USAGE                                                           *tetris-usage*
+
+Start the game with:
+  :Tetris
+
+This command:
+  • Initializes the game engine
+  • Creates a centered popup window
+  • Begins the game with an initial falling piece
+  • Starts the game loop (100ms updates)
+
+=================================================================================
+CONTROLS                                                     *tetris-controls*
+
+MOVEMENT AND ACTIONS:
+  h, <Left>      Move piece left
+  l, <Right>     Move piece right
+  j, <Down>      Move piece down (soft drop)
+  k, <Up>        Rotate piece clockwise
+  <Space>        Hard drop (instant placement)
+  p              Pause/Resume game
+  n              New game (restart)
+  q              Quit game
+
+NOTES:
+  • hjkl keys and arrow keys both work for movement
+  • Rotation uses wall-kick system for placement near walls
+  • Hard drop instantly places the piece at the lowest position
+  • Paused game can be resumed with 'p' key
+  • New game restarts without losing the current score temporarily
+
+================================================================================
+GAME MECHANICS                                               *tetris-mechanics*
+
+PIECES (Tetrominoes):
+  The game features all 7 classic Tetris pieces:
+  
+  I-Piece:  Straight line, 4 blocks
+  O-Piece:  Square, 2x2, no rotation benefit
+  T-Piece:  T-shaped, 4 rotation states
+  S-Piece:  S-shaped, 2 rotation states
+  Z-Piece:  Z-shaped, 2 rotation states
+  J-Piece:  J-shaped, 4 rotation states
+  L-Piece:  L-shaped, 4 rotation states
+
+ROTATION:
+  • Press k (or Up arrow) to rotate clockwise
+  • Rotation uses wall-kick system: tries 4 additional offsets if blocked
+  • I-piece has special spawn-to-rotated offset handling
+  • O-piece is not rotatable (but command is accepted)
+
+COLLISION/WALL-KICK:
+  The rotation system attempts these offsets when a rotation is blocked:
+  1. Standard position (0, 0)
+  2. Right offset (+1, 0)
+  3. Left offset (-1, 0)
+  4. Up offset (0, -1)
+  5. Further right offset (+2, 0)
+
+PLACEMENT:
+  • Pieces spawn at the top center of the board
+  • Soft drop (j key) increases fall speed
+  • Hard drop (<Space>) instantly places piece
+  • Piece locks after landing and no movement allowed
+  • New piece automatically spawns at top
+
+LINE CLEARING:
+  • When a horizontal line is completely filled, it's cleared
+  • Multiple lines can be cleared simultaneously
+  • All cleared rows are animated and removed
+  • Gravity pushes remaining rows down
+  • Score increases based on lines cleared (see |tetris-scoring|)
+
+GAME OVER:
+  Game ends when a new piece cannot be placed at spawn position
+  (collision at top of board indicates board is full)
+
+================================================================================
+FEATURES                                                     *tetris-features*
+
+SCORING SYSTEM:
+  • Points awarded for clearing lines:
+    1 line:    40 points
+    2 lines:  100 points
+    3 lines:  300 points
+    4 lines: 1200 points (bonus for Tetris)
+  • Score displayed in real-time in popup header
+
+LEVEL PROGRESSION:
+  • Starting level: 1
+  • Level increases every 10 lines cleared
+  • Higher levels = faster piece fall speed
+  • Level affects difficulty and gameplay pace
+
+FALL SPEED:
+  • Increases with level progression
+  • Base fall speed: 18 frames per level 1
+  • Level speed multiplier: 30 frames per level increment
+  • Players have ~100-500ms per level to react
+
+DISPLAY:
+  • Current score, lines cleared, and level shown at top
+  • Next piece preview displayed in separate section
+  • Board displayed with Unicode box-drawing characters
+  • Context-aware instructions shown based on game state
+  • Centered popup window respects Vim UI elements
+
+================================================================================
+SCORING SYSTEM                                               *tetris-scoring*
+
+Points are awarded immediately upon line clear:
+
+  1 Line:     40 points
+  2 Lines:   100 points
+  3 Lines:   300 points
+  4 Lines:  1200 points
+
+LEVEL ADVANCEMENT:
+  • Every 10 lines cleared = +1 level
+  • Level 1-10: Lines 0-9 cleared
+  • Level 2-11: Lines 10-19 cleared
+  • Level 3-12: Lines 20-29 cleared
+  • And so on...
+
+FALL SPEED BY LEVEL:
+  Level 1:  18 frames per fall
+  Level 2:  15 frames per fall
+  Level 3:  12 frames per fall
+  Level 4:   9 frames per fall
+  Level 5:   6 frames per fall
+  Level 6:   3 frames per fall
+  Level 7+:  1 frame per fall (maximum speed)
+
+================================================================================
+CONFIGURATION                                           *tetris-configuration*
+
+The game uses centralized configuration in |tetris/constants.vim|.
+Adjust these constants to customize gameplay:
+
+BOARD DIMENSIONS:
+  const BOARD_WIDTH = 10    # Standard Tetris width
+  const BOARD_HEIGHT = 20   # Standard Tetris height
+
+FALL SPEED:
+  const INITIAL_FALL_SPEED = 18      # Frames per fall (level 1)
+  const INITIAL_LEVEL_SPEED = 30     # Frame divisor for level progression
+
+LINE PROGRESSION:
+  const LINES_PER_LEVEL = 10         # Lines needed to level up
+
+POPUP DISPLAY:
+  const POPUP_CONTENT_WIDTH = 16     # Display width
+  const POPUP_CONTENT_HEIGHT = 28    # Display height
+  const GAME_LOOP_INTERVAL = 100     # Milliseconds between updates
+
+To modify these values:
+  1. Edit autoload/tetris/constants.vim
+  2. Adjust the constant values
+  3. Reload Vim or restart the plugin
+
+================================================================================
+ARCHITECTURE                                             *tetris-architecture*
+
+PROJECT STRUCTURE:
+  plugin/
+    tetris.vim              Plugin entry point, command definition
+  
+  autoload/tetris/
+    constants.vim           Centralized game configuration
+    types.vim               Type definitions, enums, shape constants
+    piece.vim               Tetromino class and piece logic
+    board.vim               Game grid, collision detection, line clearing
+    game.vim                Core game state and turn logic
+    input.vim               Keyboard input handling and key aliases
+    render.vim              Display formatting and UI helpers
+    ui.vim                  Popup window management and game loop
+  
+  autoload/
+    tetris.vim              Main public API
+
+MODULES AND RESPONSIBILITIES:
+
+*tetris/constants.vim*:
+  Centralized configuration for all game parameters. Contains board dimensions,
+  fall speeds, scoring rules, popup settings, and wall-kick offsets.
+
+*tetris/types.vim*:
+  Type system definitions:
+    • PieceType enum: I, O, T, S, Z, J, L (7 tetromino types)
+    • GameState enum: PLAYING, PAUSED, GAME_OVER, IDLE
+    • Shape type: 3D array (row, col) representing piece geometry
+    • Unicode constants for display (borders, blocks, etc.)
+
+*tetris/piece.vim*:
+  Tetromino piece class:
+    • Stores piece type and rotation state
+    • Handles rotation with 4 possible states per piece
+    • Provides GetBlocks() to get occupied cells
+    • Implements Copy() for creating piece duplicates
+
+*tetris/board.vim*:
+  Game board grid management:
+    • 10x20 grid tracking occupied cells
+    • Collision detection (IsValid, CanPlace)
+    • Piece placement and locking
+    • Line clearing with batch removal algorithm
+    • GetBoard() method for display rendering
+    • Critical fix: batch row removal prevents index shifting
+
+*tetris/game.vim*:
+  Core game logic:
+    • Game state management
+    • Piece creation and next-piece preview
+    • Movement, rotation, hard drop logic
+    • Scoring and level progression
+    • Game loop driver (Update method called every 100ms)
+    • Uses wall-kick system for rotation placement
+
+*tetris/input.vim*:
+  Keyboard input handling:
+    • Key constants for all supported keys
+    • KEY_ALIASES dictionary for hjkl ↔ arrow key mapping
+    • NormalizeKey() function for consistent input processing
+
+*tetris/render.vim*:
+  Display formatting helpers:
+    • FormatStats() - combines score/lines/level into one line
+    • FormatNextPiece() - formats next piece for display
+    • FormatControls() - context-aware instruction text
+    • BuildPopupContent() - composes full popup window content
+
+*tetris/ui.vim*:
+  Popup window and event management:
+    • UIManager class: creates and manages popup window
+    • GameWindow class: manages game loop timer
+    • PopupFilter() callback: handles keyboard input
+    • Popup centered with respect to Vim UI elements
+    • 100ms game loop interval (10 FPS)
+
+*tetris.vim*:
+  Main public API:
+    • Start/Stop game functions
+    • Movement command wrappers (MoveLeft, MoveRight, MoveDown, Rotate, Drop)
+    • Pause/Resume functions
+    • NewGame function
+
+CLASS HIERARCHY:
+  Tetromino Piece
+    ├─ type: PieceType
+    ├─ rotation: number (0-3)
+    └─ methods: Rotate, RotateBack, GetBlocks, Copy
+
+  Board
+    ├─ grid: array of rows
+    ├─ width: number
+    ├─ height: number
+    └─ methods: IsOccupied, CanPlace, PlacePiece, ClearRows, GetFilledRows, GetBoard
+
+  Game (Core State)
+    ├─ board: Board
+    ├─ current_piece: Piece
+    ├─ next_piece: Piece
+    ├─ state: GameState
+    ├─ score: number
+    ├─ lines_cleared: number
+    ├─ level: number
+    ├─ fall_speed: number
+    ├─ fall_counter: number
+    └─ methods: CreateRandomPiece, Move, RotatePiece, Drop, LockPiece, Update, Start, Pause
+
+  UIManager (Display)
+    ├─ buffer_id: number
+    ├─ popup_id: number
+    ├─ is_visible: boolean
+    └─ methods: Create, Show, Hide, Update, Close
+
+  GameWindow (Event Loop)
+    ├─ game: Game
+    ├─ timer_id: number
+    └─ methods: Show, Hide, UpdateDisplay
+
+DATA FLOW:
+  User Input (PopupFilter)
+         ↓
+    input.vim (NormalizeKey)
+         ↓
+    tetris.vim (Command handlers)
+         ↓
+    game.vim (Update game state)
+         ↓
+    board.vim (Check collisions, clear rows)
+         ↓
+    ui.vim (UpdateDisplay)
+         ↓
+    render.vim (Format display content)
+         ↓
+    Popup window (Show to user)
+
+GAME LOOP (100ms interval):
+  1. Check if game is running
+  2. Call game.Update() to advance game state
+  3. Check for line clears after piece placement
+  4. Update score/level/stats
+  5. Call ui.UpdateDisplay() to refresh popup
+  6. Continue until game stops or Vim closes
+
+================================================================================
+DEVELOPMENT                                               *tetris-development*
+
+KEY DESIGN DECISIONS:
+
+1. MODULARIZATION:
+   Code split into 9 focused modules to separate concerns. Each module
+   handles a specific aspect: piece logic, board management, UI rendering,
+   game state, input handling, configuration, and type definitions.
+
+2. TYPE SAFETY:
+   Full Vim9script type annotations throughout. Enums for game states and
+   piece types prevent invalid values. Type aliases improve readability.
+
+3. WALL-KICK SYSTEM:
+   Rotation near walls uses wall-kick offsets to find valid positions.
+   This prevents pieces from appearing to disappear and improves playability.
+
+4. PIECE VALUE OFFSET:
+   Occupied cells store piece ordinal + 1 (1-7), avoiding conflict with
+   empty cells (0). This allows efficient grid representation.
+
+5. BATCH ROW CLEARING:
+   Line clearing removes all filled rows simultaneously, then adds empty
+   rows at top. This prevents index shifting bugs from sequential removal.
+
+6. POPUP CENTERING:
+   Popup window centered accounting for Vim UI elements (tabline, statusline,
+   cmdheight). Ensures consistent positioning across different Vim configs.
+
+7. STRING INTERPOLATION:
+   Uses Vim9script $"..." syntax for all string building instead of
+   concatenation operators. Improves readability and performance.
+
+TESTING:
+  • Test all 7 pieces rotate correctly in all positions
+  • Test wall-kick offsets work near board edges
+  • Test line clearing with 1-4 simultaneous lines
+  • Test level progression and speed increases
+  • Test game over detection at spawn position
+  • Test pause/resume functionality
+  • Test piece preview displays correctly
+  • Test keyboard input with both hjkl and arrow keys
+
+POTENTIAL ENHANCEMENTS:
+  • Sound effects (if terminal supports it)
+  • High score persistence (write to file)
+  • Multiple difficulty modes
+  • Customizable colors and themes
+  • AI opponent mode
+  • Multiplayer support (two-player game)
+  • Keyboard input configuration
+  • Statistics tracking (games played, best score, etc.)
+
+KNOWN LIMITATIONS:
+  • Display is text-based (no graphics)
+  • No networking support for multiplayer
+  • Game loop is synchronous and blocks on user input filtering
+
+================================================================================
+vim: set ft=help tw=78 ts=8 noet nolist:
