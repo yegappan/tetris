@@ -99,7 +99,8 @@ export class Game
             
             # Update level every 10 lines
             this.level = 1 + (this.lines_cleared / constants.LINES_PER_LEVEL)
-            this.fall_speed = constants.INITIAL_LEVEL_SPEED - (this.level - 1) * constants.LEVEL_SPEED_DECREMENT
+            var next_speed = constants.INITIAL_FALL_SPEED - (this.level - 1) * constants.FALL_SPEED_DECREMENT_PER_LEVEL
+            this.fall_speed = max([1, next_speed])
         endif
 
         this.current_piece = this.next_piece
