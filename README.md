@@ -2,6 +2,89 @@
 
 A **fully-featured, production-quality Tetris game** written entirely in **Vim9script**, demonstrating modern language features including classes, enums, type aliases, and type annotations. The game runs in a Vim popup window with intuitive keyboard controls and clean, object-oriented architecture.
 
+## 🚀 Installation
+
+### Using Git
+If you have git installed, run the following command in your terminal:
+
+**Unix/Linux/macOS:**
+
+```bash
+git clone https://github.com/yegappan/tetris.git ~/.vim/pack/downloads/opt/tetris
+```
+**Windows (cmd.exe):**
+
+```cmd
+git clone https://github.com/yegappan/tetris.git %USERPROFILE%\vimfiles\pack\downloads\opt\tetris
+```
+
+### Using a ZIP file
+If you prefer not to use Git:
+
+**Unix/Linux/macOS:**
+
+Create the destination directory:
+
+```bash
+mkdir -p ~/.vim/pack/downloads/opt/
+```
+
+Download the plugin ZIP file from GitHub and extract its contents into the directory created above.
+
+*Note:* GitHub usually names the extracted folder tetris-main. Rename it to tetris so the final path looks like this:
+
+```plaintext
+~/.vim/pack/downloads/opt/tetris/
+├── plugin/
+├── autoload/
+└── doc/
+```
+
+**Windows (cmd.exe):**
+
+Create the destination directory:
+
+```cmd
+if not exist "%USERPROFILE%\vimfiles\pack\downloads\opt" mkdir "%USERPROFILE%\vimfiles\pack\downloads\opt"
+```
+
+Download the plugin ZIP file from GitHub and extract its contents into that directory.
+
+*Note:* Rename the extracted folder (usually tetris-main) to tetris so the path matches:
+
+```plaintext
+%USERPROFILE%\vimfiles\pack\downloads\opt\tetris\
+├── plugin/
+├── autoload/
+└── doc/
+```
+
+**Finalizing Setup**
+Since this plugin is installed in the opt (optional) directory, it will not load automatically. Add the following line to your .vimrc (Unix) or _vimrc (Windows):
+
+```viml
+packadd tetris
+```
+
+After adding the line, restart Vim and run the following command to enable the help documentation:
+
+```viml
+:helptags ALL
+```
+
+### Plugin Manager Installation
+
+If using a plugin manager like vim-plug, add to your .vimrc or init.vim:
+
+   ```viml
+   Plug 'path/to/tetris'
+   ```
+
+Then run `:PlugInstall` and `:helptags ALL`
+
+For other plugin managers (Vundle, Pathogen, etc.), follow their standard
+installation procedures for local plugins.
+
 ## 🎮 Quick Start
 
 ```vim
@@ -39,21 +122,6 @@ This is **not just a game** – it's a comprehensive demonstration of modern Vim
 - ✅ **Game Over Detection** - Automatic when piece can't spawn
 - ✅ **Responsive Keybindings** - All controls work in game
 - ✅ **Unicode Visual** - Beautiful block characters and borders
-
-## 🚀 Installation
-
-```bash
-# Linux/macOS
-git clone https://github.com/yegappan/tetris.git $HOME/.vim/pack/downloads/opt/tetris
-vim -u NONE -c "helptags $HOME/.vim/pack/downloads/opt/tetris/doc" -c q
-```
-
-After installing the plugin using the above steps, add the following line to
-your $HOME/.vimrc file:
-
-```viml
-packadd tetris
-```
 
 ## 🎮 Gameplay
 

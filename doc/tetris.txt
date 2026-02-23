@@ -46,14 +46,72 @@ Look for "+popupwin" and "+timers" in the feature list.
 ================================================================================
 INSTALLATION                                               *tetris-installation*
 
-1. Clone or download the plugin to your Vim plugins directory:
+Using Git~
+If you have git installed, run the following command in your terminal:
 
-    git clone https://github.com/yegappan/tetris.git $HOME/.vim/pack/downloads/opt/tetris
-    vim -u NONE -c "helptags $HOME/.vim/pack/downloads/opt/tetris/doc" -c q
+    Unix/Linux/macOS: >
+      git clone https://github.com/yegappan/tetris.git ~/.vim/pack/downloads/opt/tetris
+<
+    Windows (cmd.exe): >
+      git clone https://github.com/yegappan/tetris.git %USERPROFILE%\vimfiles\pack\downloads\opt\tetris
+<
+Using a ZIP file~
+If you prefer not to use Git:
 
-2.  After installing the plugin using the above steps, add the following line
-    to your $HOME/.vimrc file:
-      packadd tetris
+    Unix/Linux/macOS:
+    1. Create the destination directory: >
+
+	 mkdir -p ~/.vim/pack/downloads/opt/
+<
+    2. Download the plugin ZIP file from GitHub and extract its contents into
+       the directory created above.
+
+       *Note:* GitHub usually names the extracted folder tetris-main.
+       Rename it to tetris so the final path looks like this: >
+
+	 ~/.vim/pack/downloads/opt/tetris/
+	 ├── plugin/
+	 ├── autoload/
+	 └── doc/
+<
+    Windows (cmd.exe):
+    1. Create the destination directory: >
+
+	 if not exist "%USERPROFILE%\vimfiles\pack\downloads\opt" mkdir "%USERPROFILE%\vimfiles\pack\downloads\opt"
+<
+    2. Download the plugin ZIP file from GitHub and extract its contents into
+       that directory.
+
+       *Note:* Rename the extracted folder (usually tetris-main) to
+       tetris so the path matches: >
+
+	 %USERPROFILE%\vimfiles\pack\downloads\opt\tetris\
+	 ├── plugin/
+	 ├── autoload/
+	 └── doc/
+
+Finalizing Setup~
+Since this plugin is installed in the opt (optional) directory, it will not
+load automatically. Add the following line to your .vimrc (Unix) or _vimrc
+(Windows): >
+
+    packadd tetris
+<
+After adding the line, restart Vim and run the following command to enable the
+help documentation: >
+
+    :helptags ALL
+<
+Plugin Manager Installation~
+
+If using a plugin manager like vim-plug, add to your .vimrc or init.vim:
+>
+    Plug 'path/to/tetris'
+<
+Then run `:PlugInstall` and `:helptags ALL`
+
+For other plugin managers (Vundle, Pathogen, etc.), follow their standard
+installation procedures for local plugins.
 
 ================================================================================
 USAGE                                                           *tetris-usage*
