@@ -1,23 +1,14 @@
 vim9script
-
-# Tetris Game Plugin for Vim
-# A modern Tetris game written in Vim9script
+# Tetris Game Plugin for Vim9
+# Classic block-stacking puzzle game - complete rows to earn points
+# Requires: Vim 9.0+ with +popupwin and +timers
 
 if exists('g:loaded_tetris')
-    finish
+  finish
 endif
 g:loaded_tetris = 1
 
-import autoload '../autoload/tetris.vim'
+import autoload '../autoload/tetris.vim' as Tetris
 
-# Track the game state globally
-g:tetris_active = 0
-
-# Command wrappers for user commands
-def TetrisStart(): void
-    g:tetris_active = 1
-    tetris.Start()
-enddef
-
-# User commands
-command! Tetris call TetrisStart()
+# Command to start the game
+command! Tetris call Tetris.Start()
